@@ -12,8 +12,8 @@ declare(strict_types=1);
 namespace ACSEO\SyliusTypesense\Resolver;
 
 use ACSEO\SyliusTypesense\Manager\ProductSearchManager;
+use ACSEO\SyliusTypesense\Pagination\ProductSearchAdapter;
 use ACSEO\TypesenseBundle\Manager\CollectionManager;
-use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use Psr\Log\LoggerInterface;
 use Sylius\Bundle\ResourceBundle\Controller\RequestConfiguration;
@@ -47,7 +47,6 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
         CollectionManager $collectionManager,
         ProductSearchManager $productSearchManager,
         private readonly LoggerInterface $logger,
-        private readonly int $limit,
     ) {
         $this->decoratedResolver = $decoratedResolver;
         $this->gridProvider = $gridProvider;
@@ -71,15 +70,18 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
         }
 
         try {
-            $searchResults = $this->productSearchManager->search($queryValue, 1, $this->limit);
-
-            $results = $searchResults->getResults() ?? [];
+            $paginator = new Pagerfanta(new ProductSearchAdapter($this->productSearchManager, $queryValue));
+            $paginator->setNormalizeOutOfRangePages(true);
+            // Page and limit are applied afterwards by Sylius (ResourcesCollectionProvider),
+            // which then fetches the current page: count now so that a Typesense failure
+            // is caught here and falls back to the decorated resolver.
+            $paginator->getNbResults();
 
             if ($requestConfiguration->hasGrid()) {
-                return $this->buildGridView($requestConfiguration, $results);
+                return $this->buildGridView($requestConfiguration, $paginator);
             }
 
-            return $results;
+            return $paginator;
         } catch (Throwable $e) {
             $this->logger->warning('Typesense search failed, falling back to the decorated resources resolver.', [
                 'exception' => $e,
@@ -116,14 +118,15 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
         return trim($value);
     }
 
-    /** @phpstan-ignore-next-line */
-    private function buildGridView(RequestConfiguration $requestConfiguration, array $resources)
+    /**
+     * @param Pagerfanta<object> $paginator
+     *
+     * @phpstan-ignore-next-line
+     */
+    private function buildGridView(RequestConfiguration $requestConfiguration, Pagerfanta $paginator)
     {
         $gridDefinition = $this->gridProvider->get($requestConfiguration->getGrid());
         $parameters = new Parameters($requestConfiguration->getRequest()->query->all());
-
-        $adapter = new ArrayAdapter($resources);
-        $paginator = new Pagerfanta($adapter);
 
         $newGridView = new ResourceGridView(
             $paginator,

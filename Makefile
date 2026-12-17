@@ -50,13 +50,16 @@ assets: ## Install and build the test application front assets
 ### TESTS
 ### ¯¯¯¯¯
 
-test.all: test.composer test.phpstan test.phpcs test.yaml test.schema test.twig test.container ## Run all tests in once
+test.all: test.composer test.phpstan test.phpunit test.phpcs test.yaml test.schema test.twig test.container ## Run all tests in once
 
 test.composer: ## Validate composer.json
 	${COMPOSER} validate --strict
 
 test.phpstan: ## Run PHPStan
 	${COMPOSER} phpstan
+
+test.phpunit: ## Run PHPUnit
+	${COMPOSER} phpunit
 
 test.phpmd: ## Run PHPMD
 	${COMPOSER} phpmd --exclude Migrations/* src/ ansi

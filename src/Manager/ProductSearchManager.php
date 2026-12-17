@@ -33,12 +33,34 @@ class ProductSearchManager
      */
     public function search(string $queryValue, int $page, int $limit): TypesenseResponse
     {
+        return $this->assertResponse($this->productFinder->query($this->createQuery($queryValue, $page, $limit)));
+    }
+
+    /**
+     * Returns the total number of products matching the search, without
+     * hydrating any Doctrine entity (single lightweight Typesense call).
+     *
+     * @throws UnexpectedValueException when the finder does not return a TypesenseResponse
+     */
+    public function countResults(string $queryValue): int
+    {
+        $response = $this->assertResponse($this->productFinder->rawQuery($this->createQuery($queryValue, 1, 1)));
+
+        return (int) $response->getFound();
+    }
+
+    private function createQuery(string $queryValue, int $page, int $limit): TypesenseQuery
+    {
         $query = new TypesenseQuery($queryValue, 'code,translations,taxons,embedding');
         $query->addParameter('prefix', true);
         $query->addParameter('page', $page);
         $query->addParameter('per_page', $limit);
 
-        $response = $this->productFinder->query($query);
+        return $query;
+    }
+
+    private function assertResponse(mixed $response): TypesenseResponse
+    {
         if (!$response instanceof TypesenseResponse) {
             throw new UnexpectedValueException(\sprintf('Expected %s from the product finder, got %s.', TypesenseResponse::class, get_debug_type($response)));
         }
