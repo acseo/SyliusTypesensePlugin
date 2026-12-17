@@ -62,8 +62,6 @@ yarn-error.log
 
 # Ignore development container configuration
 .devcontainer/
-# Ignore GitHub workflows
-.github/
 
 # Ignore PHP Mess Detector configuration
 /phpmd.xml
