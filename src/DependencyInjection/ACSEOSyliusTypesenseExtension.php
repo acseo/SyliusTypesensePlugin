@@ -17,15 +17,21 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 /**
- * @SuppressWarnings("PHPMD.LongClassName")
+ * Loads the plugin services and its "acseo_sylius_typesense" configuration.
+ *
+ * Exposes the "acseo_sylius_typesense.search_limit" container parameter.
  */
-final class ACSEOSyliusTypesense extends Extension
+final class ACSEOSyliusTypesenseExtension extends Extension
 {
     /**
-     * @inheritdoc
+     * @param array<array<string, mixed>> $configs
      */
-    public function load(array $config, ContainerBuilder $container): void
+    public function load(array $configs, ContainerBuilder $container): void
     {
+        $config = $this->processConfiguration(new Configuration(), $configs);
+
+        $container->setParameter('acseo_sylius_typesense.search_limit', $config['search_limit']);
+
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yaml');
     }

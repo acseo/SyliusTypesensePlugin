@@ -1,26 +1,22 @@
 imports:
     - { resource: packages/*.yaml }
 
-parameters:
-    locale: fr_FR
-    product_search_limit: '%env(PRODUCT_SEARCH_LIMIT)%'
-    
 services:
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
         bind:
-            $limit: '%product_search_limit%'
+            $limit: '%acseo_sylius_typesense.search_limit%'
 
     ACSEO\SyliusTypesense\:
         resource: '../../*'
-        exclude: '../../{Entity}'
-    
+        exclude: '../../{ACSEOSyliusTypesense.php,DependencyInjection,Entity,Resources}'
+
     ACSEO\SyliusTypesense\Manager\ProductSearchManager:
         arguments:
             - '@typesense.finder.products'
-    
+
     # Decorates the whole resolver chain (incl. the grid-aware resolver), see #[AsDecorator]/#[AutowireDecorated]
     ACSEO\SyliusTypesense\Resolver\TypesenseResourcesResolver:
         arguments:
