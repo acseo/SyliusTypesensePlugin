@@ -17,12 +17,7 @@ file that was distributed with this source code.
 HEADER;
 
 $finder = PhpCsFixer\Finder::create()
-    ->in(__DIR__)
-    ->exclude(
-        [
-            'tests/Application',
-        ]
-    )
+    ->in([__DIR__ . '/src', __DIR__ . '/tests'])
 ;
 
 $config = new PhpCsFixer\Config();

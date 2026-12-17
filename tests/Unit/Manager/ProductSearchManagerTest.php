@@ -35,7 +35,8 @@ final class ProductSearchManagerTest extends TestCase
                 'page' => 2,
                 'per_page' => 9,
             ] === $query->getParameters()))
-            ->willReturn($response);
+            ->willReturn($response)
+        ;
 
         $manager = new ProductSearchManager($finder, [
             'query_by' => 'code,embedding',
@@ -52,7 +53,8 @@ final class ProductSearchManagerTest extends TestCase
         $finder->expects(self::once())
             ->method('rawQuery')
             ->with(self::callback(static fn (TypesenseQuery $query): bool => 'enabled:=true' === ($query->getParameters()['filter_by'] ?? null)))
-            ->willReturn(new TypesenseResponse(['found' => 1]));
+            ->willReturn(new TypesenseResponse(['found' => 1]))
+        ;
 
         $manager = new ProductSearchManager($finder, ['query_by' => 'code']);
 

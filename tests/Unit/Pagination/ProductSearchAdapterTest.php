@@ -46,7 +46,8 @@ final class ProductSearchAdapterTest extends TestCase
         $this->searchManager->expects(self::once())
             ->method('search')
             ->with('shirt', 3, 9)
-            ->willReturn($this->hydratedResponse($products, 20));
+            ->willReturn($this->hydratedResponse($products, 20))
+        ;
 
         $adapter = new ProductSearchAdapter($this->searchManager, 'shirt');
 
@@ -59,7 +60,8 @@ final class ProductSearchAdapterTest extends TestCase
         $this->searchManager->expects(self::once())
             ->method('search')
             ->with('shirt', 1, 9, 'enabled:=true')
-            ->willReturn($this->hydratedResponse([], 1));
+            ->willReturn($this->hydratedResponse([], 1))
+        ;
 
         $adapter = new ProductSearchAdapter($this->searchManager, 'shirt', 'enabled:=true');
         $adapter->getNbResults();
@@ -111,7 +113,8 @@ final class ProductSearchAdapterTest extends TestCase
         $this->searchManager->expects(self::once())
             ->method('search')
             ->with('shirt', 3, 9)
-            ->willReturn($this->hydratedResponse($products, 19));
+            ->willReturn($this->hydratedResponse($products, 19))
+        ;
 
         $paginator = new Pagerfanta(new ProductSearchAdapter($this->searchManager, 'shirt'));
         $paginator->setMaxPerPage(9);
