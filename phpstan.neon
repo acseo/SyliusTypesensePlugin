@@ -4,8 +4,5 @@ parameters:
         - src/
 
     excludePaths:
-        # Makes PHPStan crash
-        - 'src/DependencyInjection/SyliusTypesense.php'
-
-        # Test dependencies
-        - 'tests/Application/**/*'
+        # Test application (optional: absent until it is installed)
+        - 'tests/Application/*' (?)

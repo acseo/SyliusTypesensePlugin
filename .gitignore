@@ -11,7 +11,6 @@
 
 # Ignore PHP configuration files
 /behat.yml
-/phpspec.yml
 /package-lock.json
 
 # Ignore various directories and files
