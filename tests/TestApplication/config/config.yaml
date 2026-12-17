@@ -9,24 +9,6 @@ parameters:
     env(TYPESENSE_HOST): '127.0.0.1'
     env(TYPESENSE_PORT): '8108'
 
-doctrine:
-    orm:
-        mappings:
-            TestApplication:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/../../../tests/TestApplication/src/Entity'
-                prefix: 'Tests\ACSEO\SyliusTypesense\TestApplication\Entity'
-
-sylius_product:
-    resources:
-        product:
-            classes:
-                model: Tests\ACSEO\SyliusTypesense\TestApplication\Entity\Product
-            translation:
-                classes:
-                    model: Tests\ACSEO\SyliusTypesense\TestApplication\Entity\ProductTranslation
-
 acseo_typesense:
     typesense:
         url: 'http://%env(TYPESENSE_HOST)%:%env(TYPESENSE_PORT)%'
@@ -35,7 +17,8 @@ acseo_typesense:
         collection_prefix: 'test_'
     collections:
         products:
-            entity: 'Tests\ACSEO\SyliusTypesense\TestApplication\Entity\Product'
+            # The Sylius product model, whatever its class in the application.
+            entity: '%sylius.model.product.class%'
             fields:
                 id:
                     name: id
@@ -51,6 +34,7 @@ acseo_typesense:
                 translations:
                     name: translations
                     type: collection
+                    collection_field: name
                     infix: true
                 taxons:
                     name: taxons

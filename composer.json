@@ -27,7 +27,6 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\ACSEO\\SyliusTypesense\\TestApplication\\": "tests/TestApplication/src/",
             "Tests\\ACSEO\\SyliusTypesense\\Unit\\": "tests/Unit/"
         }
     },

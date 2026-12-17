@@ -49,8 +49,20 @@ Version 2.0 supports Sylius 2. The search page is rebuilt on the Sylius product 
 
 ## Entities
 
-- `ACSEO\SyliusTypesense\Entity\Product\ProductTranslation` now extends the **Core** `ProductTranslation` (it extended the Product component one, which lost the Core Doctrine mapping). Keep extending it in your `App\Entity\Product\ProductTranslation`, with PHP attributes.
-- Sylius' `Product::createTranslation()` creates the Core `ProductTranslation`: override it in your `Product` entity to return your `ProductTranslation` (see the README, "Product entities").
+Overriding the product entities is no longer needed:
+
+- Index the translations with the product name instead of `__toString()`:
+
+    ```diff
+     translations:
+         name: translations
+         type: collection
+    +    collection_field: name
+         infix: true
+    ```
+
+- `ACSEO\SyliusTypesense\Entity\Product\ProductTranslation` is **deprecated** and will be removed in 3.0. Once `collection_field: name` is set, your `App\Entity\Product\ProductTranslation` can extend Sylius' `Sylius\Component\Core\Model\ProductTranslation` again (or be removed if it only existed for this plugin).
+- The collection `entity` can be `'%sylius.model.product.class%'`, which follows your Sylius product model.
 
 ## Typesense collection
 

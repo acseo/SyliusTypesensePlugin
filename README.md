@@ -103,65 +103,7 @@ TYPESENSE_KEY=xyz
 >
 > The Flex recipe of acseo/typesense-bundle may also add `TYPESENSE_*` variables and a `config/packages/acseo_typesense.yaml`: check that they match the configuration below.
 
-### 5. Product entities
-
-The Typesense bundle indexes collections (product translations, taxons) by casting each item to a string. Make your `ProductTranslation` extend the plugin one, which adds `__toString()` (the product name):
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Entity\Product;
-
-use ACSEO\SyliusTypesense\Entity\Product\ProductTranslation as BaseProductTranslation;
-use Doctrine\ORM\Mapping as ORM;
-
-#[ORM\Entity]
-#[ORM\Table(name: 'sylius_product_translation')]
-class ProductTranslation extends BaseProductTranslation
-{
-}
-```
-
-Sylius' `Product::createTranslation()` instantiates the Core `ProductTranslation`, so override it in your `Product` entity:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Entity\Product;
-
-use Doctrine\ORM\Mapping as ORM;
-use Sylius\Component\Core\Model\Product as BaseProduct;
-use Sylius\Component\Product\Model\ProductTranslationInterface;
-
-#[ORM\Entity]
-#[ORM\Table(name: 'sylius_product')]
-class Product extends BaseProduct
-{
-    protected function createTranslation(): ProductTranslationInterface
-    {
-        return new ProductTranslation();
-    }
-}
-```
-
-Both classes must be declared as the Sylius product models (Sylius-Standard does it in `config/packages/_sylius.yaml`):
-
-```yaml
-sylius_product:
-    resources:
-        product:
-            classes:
-                model: App\Entity\Product\Product
-            translation:
-                classes:
-                    model: App\Entity\Product\ProductTranslation
-```
-
-### 6. Configure the products collection
+### 5. Configure the products collection
 
 ```yaml
 # config/packages/acseo_typesense.yaml
@@ -172,7 +114,8 @@ acseo_typesense:
         collection_prefix: 'app_'
     collections:
         products:
-            entity: 'App\Entity\Product\Product'
+            # The Sylius product model, whatever its class in your application.
+            entity: '%sylius.model.product.class%'
             fields:
                 id:
                     name: id
@@ -189,6 +132,7 @@ acseo_typesense:
                 translations:
                     name: translations
                     type: collection
+                    collection_field: name
                     infix: true
                 taxons:
                     name: taxons
@@ -214,7 +158,9 @@ acseo_typesense:
 
 The collection name must be `products`: the plugin uses the `typesense.finder.products` finder.
 
-### 7. Create and fill the collection
+Collection fields hold one value per item: `collection_field` names the property to index (the product name for translations, the code for channels and taxons); without it, the bundle casts each item to a string (taxons are cast to their name). No entity override is needed.
+
+### 6. Create and fill the collection
 
 ```bash
 php bin/console typesense:create   # (re)creates the collection
