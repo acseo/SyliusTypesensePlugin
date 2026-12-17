@@ -8,6 +8,7 @@ services:
         public: false
         bind:
             $limit: '%acseo_sylius_typesense.search_limit%'
+            $searchParameters: '%acseo_sylius_typesense.search_parameters%'
 
     ACSEO\SyliusTypesense\:
         resource: '../../*'

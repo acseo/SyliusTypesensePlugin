@@ -18,8 +18,15 @@ use UnexpectedValueException;
 
 class ProductSearchManager
 {
+    /**
+     * @param array<string, int|string> $searchParameters Typesense search parameters built from the
+     *                                                    plugin configuration: query_by (required) and
+     *                                                    the relevance guards (drop_tokens_threshold,
+     *                                                    vector_query)
+     */
     public function __construct(
         private readonly CollectionFinderInterface $productFinder,
+        private readonly array $searchParameters,
     ) {
     }
 
@@ -51,7 +58,12 @@ class ProductSearchManager
 
     private function createQuery(string $queryValue, int $page, int $limit): TypesenseQuery
     {
-        $query = new TypesenseQuery($queryValue, 'code,translations,taxons,embedding');
+        $query = new TypesenseQuery($queryValue, (string) ($this->searchParameters['query_by'] ?? ''));
+        foreach ($this->searchParameters as $name => $value) {
+            if ('query_by' !== $name) {
+                $query->addParameter($name, $value);
+            }
+        }
         $query->addParameter('prefix', true);
         $query->addParameter('page', $page);
         $query->addParameter('per_page', $limit);
