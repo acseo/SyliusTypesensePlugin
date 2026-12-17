@@ -1,0 +1,14 @@
+{% set search_value = app.request.query.all('criteria').search.value|default('') %}
+
+<div class="mb-4">
+    <h1 class="mb-2 text-break">
+        {% if search_value is not empty %}
+            {{ 'acseo_sylius_typesense.ui.results_for'|trans({ '%query%': search_value }) }}
+        {% else %}
+            {{ 'acseo_sylius_typesense.ui.search'|trans }}
+        {% endif %}
+    </h1>
+    <div class="text-black-50">
+        {{ 'acseo_sylius_typesense.ui.products_found'|trans({ '%count%': hookable_metadata.context.resources.data.nbResults }) }}
+    </div>
+</div>

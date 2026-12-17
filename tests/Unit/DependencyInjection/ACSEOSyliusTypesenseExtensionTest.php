@@ -22,7 +22,6 @@ final class ACSEOSyliusTypesenseExtensionTest extends TestCase
     {
         $container = $this->load([]);
 
-        self::assertSame(9, $container->getParameter('acseo_sylius_typesense.search_limit'));
         self::assertSame([
             'query_by' => 'code,translations,taxons',
             'drop_tokens_threshold' => 0,

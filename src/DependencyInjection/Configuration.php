@@ -18,7 +18,6 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  * Configuration of the plugin:
  *
  *     acseo_sylius_typesense:
- *         search_limit: 9 # number of products per search page
  *         query_by: [code, translations, taxons] # keyword fields of the Typesense products collection
  *         drop_tokens_threshold: 0 # keyword guard: never drop words of the query to find more results
  *         semantic_search:
@@ -34,11 +33,6 @@ final class Configuration implements ConfigurationInterface
 
         $treeBuilder->getRootNode()
             ->children()
-                ->integerNode('search_limit')
-                    ->info('Number of products per page of search results.')
-                    ->min(1)
-                    ->defaultValue(9)
-                ->end()
                 ->arrayNode('query_by')
                     ->info('Keyword fields of the Typesense products collection to search in.')
                     ->requiresAtLeastOneElement()

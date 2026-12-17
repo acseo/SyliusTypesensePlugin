@@ -1,13 +1,9 @@
-imports:
-    - { resource: packages/*.yaml }
-
 services:
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
         bind:
-            $limit: '%acseo_sylius_typesense.search_limit%'
             $searchParameters: '%acseo_sylius_typesense.search_parameters%'
 
     ACSEO\SyliusTypesense\:
@@ -23,3 +19,11 @@ services:
         arguments:
             $gridProvider: '@sylius.grid.provider'
             $collectionManager: '@typesense.collection_manager'
+
+    # Doctrine listing of the search page grid: used without search value, or as a
+    # fallback (name filter) when Typesense is down. Public: called from the grid config.
+    acseo_sylius_typesense.query_builder.shop_product:
+        class: ACSEO\SyliusTypesense\Doctrine\ORM\ShopProductQueryBuilder
+        public: true
+        arguments:
+            - '@sylius.repository.product'

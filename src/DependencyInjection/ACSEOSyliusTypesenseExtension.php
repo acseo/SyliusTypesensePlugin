@@ -14,17 +14,36 @@ namespace ACSEO\SyliusTypesense\DependencyInjection;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Loads the plugin services and its "acseo_sylius_typesense" configuration.
  *
- * Exposes the "acseo_sylius_typesense.search_limit" container parameter and
- * "acseo_sylius_typesense.search_parameters", the Typesense search parameters
- * (query_by, relevance guards) built from the configuration.
+ * Exposes "acseo_sylius_typesense.search_parameters", the Typesense search
+ * parameters (query_by, relevance guards) built from the configuration, and
+ * prepends the plugin grid and Twig hooks (Resources/config/app/*.yaml), which
+ * applications can still override with their own configuration.
  */
-final class ACSEOSyliusTypesenseExtension extends Extension
+final class ACSEOSyliusTypesenseExtension extends Extension implements PrependExtensionInterface
 {
+    private const PREPENDED_CONFIG_FILES = ['grids.yaml', 'twig_hooks.yaml'];
+
+    public function prepend(ContainerBuilder $container): void
+    {
+        foreach (self::PREPENDED_CONFIG_FILES as $file) {
+            $path = __DIR__ . '/../Resources/config/app/' . $file;
+            $container->fileExists($path);
+
+            /** @var array<string, array<string, mixed>> $config */
+            $config = Yaml::parseFile($path);
+            foreach ($config as $extension => $extensionConfig) {
+                $container->prependExtensionConfig($extension, $extensionConfig);
+            }
+        }
+    }
+
     /**
      * @param array<array<string, mixed>> $configs
      */
@@ -32,7 +51,6 @@ final class ACSEOSyliusTypesenseExtension extends Extension
     {
         $config = $this->processConfiguration(new Configuration(), $configs);
 
-        $container->setParameter('acseo_sylius_typesense.search_limit', $config['search_limit']);
         $container->setParameter('acseo_sylius_typesense.search_parameters', $this->buildSearchParameters($config));
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));

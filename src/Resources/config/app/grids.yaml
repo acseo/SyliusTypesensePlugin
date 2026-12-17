@@ -1,0 +1,33 @@
+# Prepended by the plugin extension: override it in your application if needed.
+sylius_grid:
+    grids:
+        acseo_sylius_typesense_shop_product:
+            driver:
+                name: doctrine/orm
+                options:
+                    class: '%sylius.model.product.class%'
+                    repository:
+                        method: ["expr:service('acseo_sylius_typesense.query_builder.shop_product')", create]
+                        arguments:
+                            channel: "expr:service('sylius.context.channel').getChannel()"
+                            locale: "expr:service('sylius.context.locale').getLocaleCode()"
+            sorting:
+                createdAt: desc
+            limits: [9, 18, 27]
+            fields:
+                createdAt:
+                    type: datetime
+                    sortable: ~
+                name:
+                    type: string
+                    sortable: translation.name
+            filters:
+                # With a value, results come from Typesense (see TypesenseResourcesResolver);
+                # this Doctrine filter is only the fallback when Typesense is unavailable.
+                search:
+                    type: shop_string
+                    label: false
+                    options:
+                        fields: [translation.name]
+                    form_options:
+                        type: contains
