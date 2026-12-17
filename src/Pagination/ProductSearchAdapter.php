@@ -32,12 +32,13 @@ final class ProductSearchAdapter implements AdapterInterface
     public function __construct(
         private readonly ProductSearchManager $productSearchManager,
         private readonly string $queryValue,
+        private readonly ?string $filterBy = null,
     ) {
     }
 
     public function getNbResults(): int
     {
-        return $this->nbResults ??= max(0, $this->productSearchManager->countResults($this->queryValue));
+        return $this->nbResults ??= max(0, $this->productSearchManager->countResults($this->queryValue, $this->filterBy));
     }
 
     /**
@@ -53,7 +54,7 @@ final class ProductSearchAdapter implements AdapterInterface
             throw new InvalidArgumentException(\sprintf('The offset (%d) must be a multiple of the length (%d): Typesense paginates by page.', $offset, $length));
         }
 
-        $response = $this->productSearchManager->search($this->queryValue, intdiv($offset, $length) + 1, $length);
+        $response = $this->productSearchManager->search($this->queryValue, intdiv($offset, $length) + 1, $length, $this->filterBy);
         $this->nbResults = max(0, (int) $response->getFound());
 
         $results = $response->getResults();

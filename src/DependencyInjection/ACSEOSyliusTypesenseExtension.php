@@ -22,7 +22,8 @@ use Symfony\Component\Yaml\Yaml;
  * Loads the plugin services and its "acseo_sylius_typesense" configuration.
  *
  * Exposes "acseo_sylius_typesense.search_parameters", the Typesense search
- * parameters (query_by, relevance guards) built from the configuration, and
+ * parameters (query_by, relevance guards) built from the configuration,
+ * "acseo_sylius_typesense.shop_filter_fields" (see ShopProductFilterBuilder), and
  * prepends the plugin grid and Twig hooks (Resources/config/app/*.yaml), which
  * applications can still override with their own configuration.
  */
@@ -52,6 +53,7 @@ final class ACSEOSyliusTypesenseExtension extends Extension implements PrependEx
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('acseo_sylius_typesense.search_parameters', $this->buildSearchParameters($config));
+        $container->setParameter('acseo_sylius_typesense.shop_filter_fields', $config['shop_filters']);
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yaml');

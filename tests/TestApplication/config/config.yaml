@@ -56,5 +56,19 @@ acseo_typesense:
                     name: taxons
                     type: collection
                     infix: true
+                # Shop filters (acseo_sylius_typesense.shop_filters)
+                enabled:
+                    name: enabled
+                    type: bool
+                channel_codes:
+                    entity_attribute: channels
+                    name: channel_codes
+                    type: collection
+                    collection_field: code
+                taxon_codes:
+                    entity_attribute: taxons
+                    name: taxon_codes
+                    type: collection
+                    collection_field: code
             default_sorting_field: sortable_id
             symbols_to_index: ['+']

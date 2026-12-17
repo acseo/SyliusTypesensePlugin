@@ -53,6 +53,19 @@ final class ProductSearchAdapterTest extends TestCase
         self::assertSame($products, $adapter->getSlice(18, 9));
     }
 
+    public function testItPassesTheFilterToEveryQuery(): void
+    {
+        $this->searchManager->expects(self::once())->method('countResults')->with('shirt', 'enabled:=true')->willReturn(1);
+        $this->searchManager->expects(self::once())
+            ->method('search')
+            ->with('shirt', 1, 9, 'enabled:=true')
+            ->willReturn($this->hydratedResponse([], 1));
+
+        $adapter = new ProductSearchAdapter($this->searchManager, 'shirt', 'enabled:=true');
+        $adapter->getNbResults();
+        $adapter->getSlice(0, 9);
+    }
+
     public function testItReusesTheTotalOfTheLastPageQuery(): void
     {
         $this->searchManager->method('search')->willReturn($this->hydratedResponse([], 42));

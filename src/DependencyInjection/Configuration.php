@@ -24,6 +24,10 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *             enabled: false
  *             field: embedding # auto-embedding field of the Typesense products collection
  *             distance_threshold: 0.22 # semantic guard: maximum vector distance of a result (depends on the model, calibrate it)
+ *         shop_filters: # fields of the products collection restricting shop searches (null disables a filter)
+ *             enabled_field: enabled # bool
+ *             channel_field: channel_codes # collection of channel codes
+ *             taxon_field: taxon_codes # collection of taxon codes
  */
 final class Configuration implements ConfigurationInterface
 {
@@ -43,6 +47,24 @@ final class Configuration implements ConfigurationInterface
                     ->info('Keyword relevance guard: Typesense drops words of the query when there are fewer results than this. 0 keeps only products matching every word.')
                     ->min(0)
                     ->defaultValue(0)
+                ->end()
+                ->arrayNode('shop_filters')
+                    ->info('Fields of the Typesense products collection restricting shop searches to what the shop lists (null disables a filter). Admin searches are not filtered.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('enabled_field')
+                            ->info('Bool field: product enabled.')
+                            ->defaultValue('enabled')
+                        ->end()
+                        ->scalarNode('channel_field')
+                            ->info('Collection field of the product channel codes.')
+                            ->defaultValue('channel_codes')
+                        ->end()
+                        ->scalarNode('taxon_field')
+                            ->info('Collection field of the product taxon codes, used on taxon pages.')
+                            ->defaultValue('taxon_codes')
+                        ->end()
+                    ->end()
                 ->end()
                 ->arrayNode('semantic_search')
                     ->info('Hybrid (keyword + vector) search on an auto-embedding field of the products collection.')

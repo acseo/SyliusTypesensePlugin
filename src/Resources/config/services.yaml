@@ -5,6 +5,8 @@ services:
         public: false
         bind:
             $searchParameters: '%acseo_sylius_typesense.search_parameters%'
+            $shopFilterFields: '%acseo_sylius_typesense.shop_filter_fields%'
+            $includeAllDescendants: '%sylius_shop.product_grid.include_all_descendants%'
 
     ACSEO\SyliusTypesense\:
         resource: '../../*'
@@ -27,3 +29,7 @@ services:
         public: true
         arguments:
             - '@sylius.repository.product'
+
+    ACSEO\SyliusTypesense\Search\ShopProductFilterBuilder:
+        arguments:
+            $taxonRepository: '@sylius.repository.taxon'

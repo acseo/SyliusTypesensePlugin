@@ -46,6 +46,19 @@ final class ProductSearchManagerTest extends TestCase
         self::assertSame($response, $manager->search('shirt', 2, 9));
     }
 
+    public function testItAddsTheFilter(): void
+    {
+        $finder = $this->createMock(CollectionFinderInterface::class);
+        $finder->expects(self::once())
+            ->method('rawQuery')
+            ->with(self::callback(static fn (TypesenseQuery $query): bool => 'enabled:=true' === ($query->getParameters()['filter_by'] ?? null)))
+            ->willReturn(new TypesenseResponse(['found' => 1]));
+
+        $manager = new ProductSearchManager($finder, ['query_by' => 'code']);
+
+        self::assertSame(1, $manager->countResults('shirt', 'enabled:=true'));
+    }
+
     public function testItCountsWithARawQuery(): void
     {
         $finder = $this->createMock(CollectionFinderInterface::class);

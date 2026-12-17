@@ -13,6 +13,7 @@ namespace ACSEO\SyliusTypesense\Resolver;
 
 use ACSEO\SyliusTypesense\Manager\ProductSearchManager;
 use ACSEO\SyliusTypesense\Pagination\ProductSearchAdapter;
+use ACSEO\SyliusTypesense\Search\ShopProductFilterBuilder;
 use ACSEO\TypesenseBundle\Manager\CollectionManager;
 use Pagerfanta\Pagerfanta;
 use Psr\Log\LoggerInterface;
@@ -46,6 +47,7 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
         GridProviderInterface $gridProvider,
         CollectionManager $collectionManager,
         ProductSearchManager $productSearchManager,
+        private readonly ShopProductFilterBuilder $shopProductFilterBuilder,
         private readonly LoggerInterface $logger,
     ) {
         $this->decoratedResolver = $decoratedResolver;
@@ -60,6 +62,8 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
      * admin grids without search…) is delegated to the decorated resolver, so
      * that grid filters and pagination keep working.
      *
+     * Shop searches are restricted by ShopProductFilterBuilder (channel, enabled, taxon).
+     *
      * @phpstan-ignore-next-line
      */
     public function getResources(RequestConfiguration $requestConfiguration, RepositoryInterface $repository)
@@ -69,8 +73,11 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
             return $this->getDecoratedResources($requestConfiguration, $repository);
         }
 
+        // Outside the try: an unknown taxon must end in a 404, not in the Doctrine fallback.
+        $filterBy = $this->shopProductFilterBuilder->build($requestConfiguration->getRequest());
+
         try {
-            $paginator = new Pagerfanta(new ProductSearchAdapter($this->productSearchManager, $queryValue));
+            $paginator = new Pagerfanta(new ProductSearchAdapter($this->productSearchManager, $queryValue, $filterBy));
             $paginator->setNormalizeOutOfRangePages(true);
             // Page and limit are applied afterwards by Sylius (ResourcesCollectionProvider),
             // which then fetches the current page: count now so that a Typesense failure

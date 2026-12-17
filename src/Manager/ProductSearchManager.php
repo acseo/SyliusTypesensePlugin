@@ -36,33 +36,40 @@ class ProductSearchManager
      * The returned response is hydrated: getResults() yields the matching
      * Doctrine product entities, getFound() the total number of hits.
      *
+     * @param string|null $filterBy Typesense filter_by expression (see ShopProductFilterBuilder)
+     *
      * @throws UnexpectedValueException when the finder does not return a TypesenseResponse
      */
-    public function search(string $queryValue, int $page, int $limit): TypesenseResponse
+    public function search(string $queryValue, int $page, int $limit, ?string $filterBy = null): TypesenseResponse
     {
-        return $this->assertResponse($this->productFinder->query($this->createQuery($queryValue, $page, $limit)));
+        return $this->assertResponse($this->productFinder->query($this->createQuery($queryValue, $page, $limit, $filterBy)));
     }
 
     /**
      * Returns the total number of products matching the search, without
      * hydrating any Doctrine entity (single lightweight Typesense call).
      *
+     * @param string|null $filterBy Typesense filter_by expression (see ShopProductFilterBuilder)
+     *
      * @throws UnexpectedValueException when the finder does not return a TypesenseResponse
      */
-    public function countResults(string $queryValue): int
+    public function countResults(string $queryValue, ?string $filterBy = null): int
     {
-        $response = $this->assertResponse($this->productFinder->rawQuery($this->createQuery($queryValue, 1, 1)));
+        $response = $this->assertResponse($this->productFinder->rawQuery($this->createQuery($queryValue, 1, 1, $filterBy)));
 
         return (int) $response->getFound();
     }
 
-    private function createQuery(string $queryValue, int $page, int $limit): TypesenseQuery
+    private function createQuery(string $queryValue, int $page, int $limit, ?string $filterBy): TypesenseQuery
     {
         $query = new TypesenseQuery($queryValue, (string) ($this->searchParameters['query_by'] ?? ''));
         foreach ($this->searchParameters as $name => $value) {
             if ('query_by' !== $name) {
                 $query->addParameter($name, $value);
             }
+        }
+        if (null !== $filterBy && '' !== $filterBy) {
+            $query->addParameter('filter_by', $filterBy);
         }
         $query->addParameter('prefix', true);
         $query->addParameter('page', $page);
