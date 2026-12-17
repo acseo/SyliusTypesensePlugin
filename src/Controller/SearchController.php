@@ -44,8 +44,8 @@ class SearchController extends AbstractController
 
         if ($queryValue) {
             $searchResults = $this->productSearchManager->search($queryValue, $page, $this->limit);
-            $products = $searchResults['results'];
-            $totalResults = $searchResults['totalResults'];
+            $products = $searchResults->getResults() ?? [];
+            $totalResults = (int) $searchResults->getFound();
             $totalPages = (int) ceil($totalResults / $this->limit);
         }
 

@@ -15,6 +15,7 @@ use ACSEO\SyliusTypesense\Manager\ProductSearchManager;
 use ACSEO\TypesenseBundle\Manager\CollectionManager;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
+use Psr\Log\LoggerInterface;
 use Sylius\Bundle\ResourceBundle\Controller\RequestConfiguration;
 use Sylius\Bundle\ResourceBundle\Controller\ResourcesResolverInterface;
 use Sylius\Bundle\ResourceBundle\Grid\View\ResourceGridView;
@@ -42,6 +43,7 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
         GridProviderInterface $gridProvider,
         CollectionManager $collectionManager,
         ProductSearchManager $productSearchManager,
+        private readonly LoggerInterface $logger,
         private readonly int $limit,
     ) {
         $this->decoratedResolver = $decoratedResolver;
@@ -63,12 +65,18 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
             $queryValue = $this->getSearchQueryValue($request);
             $searchResults = $this->productSearchManager->search($queryValue, 1, $this->limit);
 
+            $results = $searchResults->getResults() ?? [];
+
             if ($requestConfiguration->hasGrid()) {
-                return $this->buildGridView($requestConfiguration, $searchResults['results']);
+                return $this->buildGridView($requestConfiguration, $results);
             }
 
-            return $searchResults['results'];
+            return $results;
         } catch (Throwable $e) {
+            $this->logger->warning('Typesense search failed, falling back to the decorated resources resolver.', [
+                'exception' => $e,
+            ]);
+
             return $this->getDecoratedResources($requestConfiguration, $repository);
         }
     }
