@@ -24,6 +24,8 @@ use Sylius\Component\Grid\Provider\GridProviderInterface;
 use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
+use Symfony\Component\HttpFoundation\Request;
 use Throwable;
 
 #[AsDecorator('sylius.resource_controller.resources_resolver')]
@@ -39,6 +41,7 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
     private ProductSearchManager $productSearchManager;
 
     public function __construct(
+        #[AutowireDecorated]
         ResourcesResolverInterface $decoratedResolver,
         GridProviderInterface $gridProvider,
         CollectionManager $collectionManager,
@@ -52,17 +55,22 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
         $this->productSearchManager = $productSearchManager;
     }
 
-    /** @phpstan-ignore-next-line */
+    /**
+     * Uses Typesense only for a full-text search (criteria[search][value]) on a
+     * model managed by the Typesense bundle. Any other listing (taxon pages,
+     * admin grids without search…) is delegated to the decorated resolver, so
+     * that grid filters and pagination keep working.
+     *
+     * @phpstan-ignore-next-line
+     */
     public function getResources(RequestConfiguration $requestConfiguration, RepositoryInterface $repository)
     {
-        try {
-            $resources = $this->getDecoratedResources($requestConfiguration, $repository);
-            if (!$this->hasTypesenseResources($requestConfiguration)) {
-                return $resources;
-            }
+        $queryValue = $this->getSearchQueryValue($requestConfiguration->getRequest());
+        if (null === $queryValue || !$this->hasTypesenseResources($requestConfiguration)) {
+            return $this->getDecoratedResources($requestConfiguration, $repository);
+        }
 
-            $request = $requestConfiguration->getRequest();
-            $queryValue = $this->getSearchQueryValue($request);
+        try {
             $searchResults = $this->productSearchManager->search($queryValue, 1, $this->limit);
 
             $results = $searchResults->getResults() ?? [];
@@ -95,10 +103,17 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
         return \in_array($currentModel, $this->collectionManager->getManagedClassNames(), true);
     }
 
-    /** @phpstan-ignore-next-line */
-    private function getSearchQueryValue($request): string
+    /**
+     * Returns the trimmed full-text search value of the grid, or null when there is none.
+     */
+    private function getSearchQueryValue(Request $request): ?string
     {
-        return $request->query->all()['criteria']['search']['value'] ?? '*';
+        $value = $request->query->all()['criteria']['search']['value'] ?? null;
+        if (!\is_string($value) || '' === trim($value)) {
+            return null;
+        }
+
+        return trim($value);
     }
 
     /** @phpstan-ignore-next-line */

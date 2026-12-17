@@ -21,8 +21,8 @@ services:
         arguments:
             - '@typesense.finder.products'
     
+    # Decorates the whole resolver chain (incl. the grid-aware resolver), see #[AsDecorator]/#[AutowireDecorated]
     ACSEO\SyliusTypesense\Resolver\TypesenseResourcesResolver:
         arguments:
-            - '@sylius.resource_controller.resources_resolver.grid_aware.inner'
-            - '@sylius.grid.provider'
-            - '@typesense.collection_manager'
+            $gridProvider: '@sylius.grid.provider'
+            $collectionManager: '@typesense.collection_manager'
