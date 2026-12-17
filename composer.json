@@ -16,12 +16,18 @@
         "phpstan/phpstan-doctrine": "^2.0",
         "phpstan/phpstan-webmozart-assert": "^2.0",
         "phpunit/phpunit": "^10.5",
-        "phpmd/phpmd": "^2.15"
+        "phpmd/phpmd": "^2.15",
+        "sylius/test-application": "^2.3@alpha"
     },
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "ACSEO\\SyliusTypesense\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\ACSEO\\SyliusTypesense\\TestApplication\\": "tests/TestApplication/src/"
         }
     },
     "scripts": {
@@ -51,7 +57,8 @@
             "symfony/flex": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "ergebnis/composer-normalize": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "symfony/runtime": false
         }
     }
 }

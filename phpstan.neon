@@ -2,7 +2,3 @@ parameters:
     level: 8
     paths:
         - src/
-
-    excludePaths:
-        # Test application (optional: absent until it is installed)
-        - 'tests/Application/*' (?)

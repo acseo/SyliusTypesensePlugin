@@ -1,0 +1,72 @@
+# Configuration imported into the sylius/test-application kernel
+# (through SYLIUS_TEST_APP_CONFIGS_TO_IMPORT, see tests/TestApplication/.env).
+
+imports:
+    - { resource: '@ACSEOSyliusTypesense/Resources/config/services.yaml' }
+
+parameters:
+    env(PRODUCT_SEARCH_LIMIT): '9'
+    # The URL is built from TYPESENSE_HOST/TYPESENSE_PORT because the Symfony CLI
+    # exposes TYPESENSE_URL as "tcp://…" for the docker service.
+    env(TYPESENSE_HOST): '127.0.0.1'
+    env(TYPESENSE_PORT): '8108'
+
+doctrine:
+    orm:
+        mappings:
+            TestApplication:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/../../../tests/TestApplication/src/Entity'
+                prefix: 'Tests\ACSEO\SyliusTypesense\TestApplication\Entity'
+
+sylius_product:
+    resources:
+        product:
+            classes:
+                model: Tests\ACSEO\SyliusTypesense\TestApplication\Entity\Product
+            translation:
+                classes:
+                    model: Tests\ACSEO\SyliusTypesense\TestApplication\Entity\ProductTranslation
+
+acseo_typesense:
+    typesense:
+        url: 'http://%env(TYPESENSE_HOST)%:%env(TYPESENSE_PORT)%'
+        # Local dev key of the typesense service in compose.yaml (not a secret).
+        key: 'xyz'
+        collection_prefix: 'test_'
+    collections:
+        products:
+            entity: 'Tests\ACSEO\SyliusTypesense\TestApplication\Entity\Product'
+            fields:
+                id:
+                    name: id
+                    type: primary
+                sortable_id:
+                    entity_attribute: id
+                    name: sortable_id
+                    type: int32
+                code:
+                    name: code
+                    type: string
+                    infix: true
+                translations:
+                    name: translations
+                    type: collection
+                    infix: true
+                taxons:
+                    name: taxons
+                    type: collection
+                    infix: true
+                embedding:
+                    name: embedding
+                    type: float[]
+                    embed:
+                        from:
+                            - translations
+                            - taxons
+                            - code
+                        model_config:
+                            model_name: ts/e5-small
+            default_sorting_field: sortable_id
+            symbols_to_index: ['+']

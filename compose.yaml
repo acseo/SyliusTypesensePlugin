@@ -1,3 +1,5 @@
+# Services of the test application (see Makefile). The Symfony CLI exposes
+# them to the console and the web server (DATABASE_URL, TYPESENSE_HOST/PORT…).
 services:
     database:
         image: mysql:8.0
@@ -5,8 +7,8 @@ services:
         ports:
             - 3306
         environment:
-          MYSQL_ALLOW_EMPTY_PASSWORD: 1
-          MYSQL_DATABASE: sylius
+            MYSQL_ALLOW_EMPTY_PASSWORD: 1
+            MYSQL_DATABASE: sylius
         volumes:
             - database:/var/lib/mysql
 
@@ -15,14 +17,17 @@ services:
         ports:
             - 1025
             - 1080
+
     typesense:
         image: typesense/typesense:27.1
         restart: on-failure
         ports:
-          - "8108:8108"
+            - 8108
         volumes:
-          - ./typesense-data:/data
+            - typesense:/data
+        # "xyz" is the local dev key, also set in tests/TestApplication/config/config.yaml
         command: '--data-dir /data --api-key=xyz --enable-cors'
 
 volumes:
     database: {}
+    typesense: {}

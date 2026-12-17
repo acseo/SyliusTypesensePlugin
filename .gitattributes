@@ -1,0 +1,15 @@
+# Development files excluded from the Composer dist archive
+/.github export-ignore
+/tests export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.php-cs-fixer.dist.php export-ignore
+/.php-version.dist export-ignore
+/behat.yml.dist export-ignore
+/capture.gif export-ignore
+/compose.yaml export-ignore
+/Makefile export-ignore
+/php.ini.dist export-ignore
+/phpcs.xml.dist export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml.dist export-ignore
