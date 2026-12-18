@@ -5,7 +5,7 @@ Version 2.0 supports Sylius 2. The search page is rebuilt on the Sylius product 
 ## Requirements
 
 - PHP `^8.2`
-- Sylius `^2.1`
+- Sylius `^2.2` (every Sylius 2.1 release is affected by security advisories)
 - acseo/typesense-bundle `^0.13`
 
 ## Configuration loading

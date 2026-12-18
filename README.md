@@ -39,7 +39,7 @@ Sylius Typesense
 | | Version |
 |---|---|
 | PHP | ^8.2 |
-| Sylius | ^2.1 |
+| Sylius | ^2.2 |
 | acseo/typesense-bundle | ^0.13 |
 | Typesense | tested with 27.1 |
 

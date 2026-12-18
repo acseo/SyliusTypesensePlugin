@@ -6,7 +6,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "sylius/sylius": "^2.1",
+        "sylius/sylius": "^2.2",
         "acseo/typesense-bundle": "^0.13",
         "pagerfanta/pagerfanta": "^4.0"
     },
