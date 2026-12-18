@@ -1,0 +1,6 @@
+{% from '@SyliusShop/shared/breadcrumbs.html.twig' import breadcrumbs as breadcrumbs %}
+
+{{ breadcrumbs([
+    { path: path('sylius_shop_homepage'), label: 'sylius.ui.home'|trans },
+    { label: 'acseo_sylius_typesense.ui.search'|trans, active: true },
+]) }}

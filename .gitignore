@@ -6,12 +6,8 @@
 /etc/build/*
 !/etc/build/.gitignore
 
-# Ignore test configuration files
-/tests/Application
-
 # Ignore PHP configuration files
 /behat.yml
-/phpspec.yml
 /package-lock.json
 
 # Ignore various directories and files
@@ -24,8 +20,8 @@
 /yarn.lock
 
 ###> Docker ###
-# Ignore Docker override files
-/docker-compose.override.yml
+# Ignore local Docker overrides (merged automatically on top of compose.yaml)
+/compose.override.yaml
 ###< Docker ###
 
 ###> Symfony/PHPUnit Bridge ###
@@ -66,11 +62,6 @@ yarn-error.log
 
 # Ignore development container configuration
 .devcontainer/
-# Ignore GitHub workflows
-.github/
-
-# Ignore distribution folder and related files
-/dist/
 
 # Ignore PHP Mess Detector configuration
 /phpmd.xml

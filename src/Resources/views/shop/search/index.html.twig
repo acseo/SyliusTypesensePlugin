@@ -1,0 +1,9 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% set prefixes = ['acseo_sylius_typesense.shop.search', 'sylius_shop.product.index'] %}
+
+{% block title %}{{ 'acseo_sylius_typesense.ui.search'|trans }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+    {% hook ['acseo_sylius_typesense.shop.search', 'sylius_shop.product.index'] with { products, resources } %}
+{% endblock %}

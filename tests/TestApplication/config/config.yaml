@@ -1,0 +1,63 @@
+# Configuration imported into the sylius/test-application kernel
+# (through SYLIUS_TEST_APP_CONFIGS_TO_IMPORT, see tests/TestApplication/.env).
+
+# The plugin services are loaded by its bundle extension (no import needed).
+
+parameters:
+    # The URL is built from TYPESENSE_HOST/TYPESENSE_PORT because the Symfony CLI
+    # exposes TYPESENSE_URL as "tcp://…" for the docker service.
+    env(TYPESENSE_HOST): '127.0.0.1'
+    env(TYPESENSE_PORT): '8108'
+
+acseo_typesense:
+    typesense:
+        url: 'http://%env(TYPESENSE_HOST)%:%env(TYPESENSE_PORT)%'
+        # Local dev key of the typesense service in compose.yaml (not a secret).
+        key: 'xyz'
+        collection_prefix: 'test_'
+    collections:
+        products:
+            # The Sylius product model, whatever its class in the application.
+            entity: '%sylius.model.product.class%'
+            fields:
+                id:
+                    name: id
+                    type: primary
+                sortable_id:
+                    entity_attribute: id
+                    name: sortable_id
+                    type: int32
+                code:
+                    name: code
+                    type: string
+                    infix: true
+                translations:
+                    name: translations
+                    type: collection
+                    collection_field: name
+                    infix: true
+                taxons:
+                    name: taxons
+                    type: collection
+                    infix: true
+                # Shop filters (acseo_sylius_typesense.shop_filters)
+                enabled:
+                    name: enabled
+                    type: bool
+                channel_codes:
+                    entity_attribute: channels
+                    name: channel_codes
+                    type: collection
+                    collection_field: code
+                translation_locales:
+                    entity_attribute: translations
+                    name: translation_locales
+                    type: collection
+                    collection_field: locale
+                taxon_codes:
+                    entity_attribute: taxons
+                    name: taxon_codes
+                    type: collection
+                    collection_field: code
+            default_sorting_field: sortable_id
+            symbols_to_index: ['+']

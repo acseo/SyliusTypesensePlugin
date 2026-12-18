@@ -1,0 +1,20 @@
+{% set is_search_page = app.request.attributes.get('_route') == 'acseo_sylius_typesense_shop_search' %}
+{% set search_value = is_search_page ? app.request.query.all('criteria').search.value|default('') : '' %}
+
+<div class="col-12 col-lg-4 order-last order-lg-0 mt-3 mt-lg-0">
+    <form method="get" action="{{ path('acseo_sylius_typesense_shop_search') }}" role="search">
+        <div class="input-group">
+            <input
+                type="search"
+                name="criteria[search][value]"
+                value="{{ search_value }}"
+                class="form-control"
+                placeholder="{{ 'acseo_sylius_typesense.ui.search_placeholder'|trans }}"
+                aria-label="{{ 'acseo_sylius_typesense.ui.search_placeholder'|trans }}"
+            >
+            <button class="btn btn-outline-secondary" type="submit" aria-label="{{ 'acseo_sylius_typesense.ui.search'|trans }}">
+                {{ ux_icon('tabler:search') }}
+            </button>
+        </div>
+    </form>
+</div>

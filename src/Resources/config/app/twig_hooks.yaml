@@ -1,0 +1,38 @@
+# Prepended by the plugin extension: override it in your application if needed.
+#
+# The search page renders the hooks ['acseo_sylius_typesense.shop.search', 'sylius_shop.product.index']:
+# it inherits every hookable of the Sylius product index (products, limit, pagination…) and
+# only replaces or disables below the ones depending on a taxon.
+sylius_twig_hooks:
+    hooks:
+        'sylius_shop.base.header.content':
+            acseo_sylius_typesense_search:
+                template: '@ACSEOSyliusTypesense/shop/shared/layout/base/header/content/search.html.twig'
+                priority: 250
+
+        'acseo_sylius_typesense.shop.search.content':
+            breadcrumbs:
+                template: '@ACSEOSyliusTypesense/shop/search/content/breadcrumbs.html.twig'
+                priority: 100
+
+        'acseo_sylius_typesense.shop.search.content.body':
+            sidebar:
+                enabled: false
+            main:
+                template: '@ACSEOSyliusTypesense/shop/search/content/body/main.html.twig'
+                priority: 0
+
+        'acseo_sylius_typesense.shop.search.content.body.main':
+            header:
+                template: '@ACSEOSyliusTypesense/shop/search/content/body/main/header.html.twig'
+                priority: 300
+
+        'acseo_sylius_typesense.shop.search.content.body.main.filters':
+            # The header search bar is the search form of the page.
+            search:
+                enabled: false
+
+        'acseo_sylius_typesense.shop.search.content.body.main.filters.controls':
+            # Typesense results are sorted by relevance.
+            sort:
+                enabled: false

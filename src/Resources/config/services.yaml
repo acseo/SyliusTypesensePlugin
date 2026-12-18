@@ -1,28 +1,35 @@
-imports:
-    - { resource: packages/*.yaml }
-
-parameters:
-    locale: fr_FR
-    product_search_limit: '%env(PRODUCT_SEARCH_LIMIT)%'
-    
 services:
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
         bind:
-            $limit: '%product_search_limit%'
+            $searchParameters: '%acseo_sylius_typesense.search_parameters%'
+            $shopFilterFields: '%acseo_sylius_typesense.shop_filter_fields%'
+            $includeAllDescendants: '%sylius_shop.product_grid.include_all_descendants%'
 
     ACSEO\SyliusTypesense\:
         resource: '../../*'
-        exclude: '../../{Entity}'
-    
+        exclude: '../../{ACSEOSyliusTypesense.php,DependencyInjection,Entity,Resources}'
+
     ACSEO\SyliusTypesense\Manager\ProductSearchManager:
         arguments:
             - '@typesense.finder.products'
-    
+
+    # Decorates the whole resolver chain (incl. the grid-aware resolver), see #[AsDecorator]/#[AutowireDecorated]
     ACSEO\SyliusTypesense\Resolver\TypesenseResourcesResolver:
         arguments:
-            - '@sylius.resource_controller.resources_resolver.grid_aware.inner'
-            - '@sylius.grid.provider'
-            - '@typesense.collection_manager'
+            $gridProvider: '@sylius.grid.provider'
+            $collectionManager: '@typesense.collection_manager'
+
+    # Doctrine listing of the search page grid: used without search value, or as a
+    # fallback (name filter) when Typesense is down. Public: called from the grid config.
+    acseo_sylius_typesense.query_builder.shop_product:
+        class: ACSEO\SyliusTypesense\Doctrine\ORM\ShopProductQueryBuilder
+        public: true
+        arguments:
+            - '@sylius.repository.product'
+
+    ACSEO\SyliusTypesense\Search\ShopProductFilterBuilder:
+        arguments:
+            $taxonRepository: '@sylius.repository.taxon'

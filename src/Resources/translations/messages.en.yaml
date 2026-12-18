@@ -1,12 +1,6 @@
-sylius:
+acseo_sylius_typesense:
     ui:
-        value: "Enter search value"
-        search: "Search"
-        clear: "Clear"
-        no_products_found: "No products found."
+        products_found: '{0}No products found|{1}1 product found|]1,Inf[%count% products found'
+        results_for: 'Results for “%query%”'
+        search: 'Search'
         search_placeholder: 'Search for products'
-        results: 'Results'
-        results_found: 'results found'
-        previous: 'Previous'
-        next: 'Next'
-        search_error: 'An error occurred during the search. Please try again.'

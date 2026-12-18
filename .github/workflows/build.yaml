@@ -1,0 +1,136 @@
+name: Build
+
+on:
+    push:
+        branches: [main]
+    pull_request: ~
+    workflow_dispatch: ~
+    schedule:
+        # Weekly, to catch breaking releases of Sylius or of the Typesense bundle.
+        - cron: '0 5 * * 1'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    static:
+        name: 'Static analysis & unit tests (PHP ${{ matrix.php }}, Sylius ${{ matrix.sylius }})'
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.2', '8.3', '8.4']
+                sylius: ['~2.2.0', '~2.3.0']
+                exclude:
+                    # Sylius 2.3 requires PHP ^8.3
+                    - php: '8.2'
+                      sylius: '~2.3.0'
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: intl, gd, exif, fileinfo
+                  coverage: none
+                  tools: composer:v2
+
+            - name: Validate composer.json
+              run: composer validate --strict --no-check-lock
+
+            - name: Drop the test application (it requires Sylius ~2.3)
+              if: matrix.sylius != '~2.3.0'
+              run: composer remove --dev --no-update sylius/test-application
+
+            - name: Restrict Sylius to ${{ matrix.sylius }}
+              run: composer require --no-update "sylius/sylius:${{ matrix.sylius }}"
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  dependency-versions: highest
+
+            - name: PHPStan
+              run: vendor/bin/phpstan analyse -c phpstan.neon --no-progress
+
+            - name: PHPUnit
+              run: vendor/bin/phpunit
+
+            - name: Coding standards
+              if: matrix.php == '8.2' && matrix.sylius == '~2.2.0'
+              run: vendor/bin/php-cs-fixer fix --dry-run --diff --using-cache=no
+
+    integration:
+        name: 'Test application (PHP ${{ matrix.php }}, Sylius ~2.3.0)'
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.3', '8.4']
+        env:
+            APP_ENV: dev
+            DATABASE_URL: 'mysql://root@127.0.0.1:3306/sylius?serverVersion=8.0'
+            TYPESENSE_HOST: 127.0.0.1
+            TYPESENSE_PORT: 8108
+        services:
+            mysql:
+                image: mysql:8.0
+                env:
+                    MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="mysqladmin ping"
+                    --health-interval=5s
+                    --health-timeout=5s
+                    --health-retries=10
+            typesense:
+                image: typesense/typesense:27.1
+                env:
+                    # Throwaway key of the CI service, not a secret.
+                    TYPESENSE_API_KEY: xyz
+                    TYPESENSE_DATA_DIR: /tmp
+                ports:
+                    - 8108:8108
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: intl, gd, exif, fileinfo, pdo_mysql
+                  coverage: none
+                  tools: composer:v2
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  dependency-versions: highest
+
+            - name: Wait for Typesense
+              run: timeout 60 bash -c 'until curl -sf http://127.0.0.1:8108/health; do sleep 2; done'
+
+            - name: Lint the container
+              run: vendor/bin/console lint:container
+
+            - name: Lint YAML and Twig
+              run: |
+                  vendor/bin/console lint:yaml src/Resources/config tests/TestApplication/config
+                  vendor/bin/console lint:twig --no-debug src/Resources/views/
+
+            - name: Create and validate the database schema
+              run: |
+                  vendor/bin/console doctrine:database:create --if-not-exists
+                  vendor/bin/console doctrine:schema:create
+                  vendor/bin/console doctrine:schema:validate
+
+            - name: Create the Typesense collection
+              run: vendor/bin/console typesense:create
+
+            - name: Load the fixtures (products are indexed on the fly)
+              run: vendor/bin/console sylius:fixtures:load --no-interaction
+
+            - name: Reindex the products
+              run: vendor/bin/console typesense:import

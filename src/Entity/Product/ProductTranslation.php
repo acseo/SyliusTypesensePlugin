@@ -11,25 +11,27 @@ declare(strict_types=1);
 
 namespace ACSEO\SyliusTypesense\Entity\Product;
 
-use Sylius\Component\Product\Model\ProductTranslation as BaseProductTranslation;
-use Sylius\Component\Core\Model\ProductTranslationInterface;
+use Sylius\Component\Core\Model\ProductTranslation as BaseProductTranslation;
 
-class ProductTranslation extends BaseProductTranslation implements ProductTranslationInterface
+trigger_deprecation(
+    'acseo/sylius-typesense',
+    '2.0',
+    'The "%s" class is deprecated and will be removed in 3.0: index the "translations" field with "collection_field: name" instead.',
+    ProductTranslation::class,
+);
+
+/**
+ * Product translation castable to string, so that the Typesense bundle can
+ * index the product "translations" collection field (it calls __toString()
+ * on each item of a collection field).
+ *
+ * Extends the Core model to keep the Core mapping (short_description, etc.).
+ *
+ * @deprecated since 2.0, will be removed in 3.0: configure the "translations"
+ *             collection field with "collection_field: name" instead
+ */
+class ProductTranslation extends BaseProductTranslation
 {
-
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $shortDescription = null;
-
-    public function getShortDescription(): ?string
-    {
-        return $this->shortDescription;
-    }
-
-    public function setShortDescription(?string $shortDescription): void
-    {
-        $this->shortDescription = $shortDescription;
-    }
-    
     public function __toString(): string
     {
         return $this->getName() ?? '';

@@ -1,0 +1,2 @@
+acseo_sylius_typesense:
+    resource: '@ACSEOSyliusTypesense/Resources/config/routes.yaml'
