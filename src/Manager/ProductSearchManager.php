@@ -38,7 +38,7 @@ class ProductSearchManager
      *
      * @param string|null $filterBy Typesense filter_by expression (see ShopProductFilterBuilder)
      *
-     * @throws UnexpectedValueException when the finder does not return a TypesenseResponse
+     * @throws UnexpectedValueException when Typesense gives no response (see assertResponse())
      */
     public function search(string $queryValue, int $page, int $limit, ?string $filterBy = null): TypesenseResponse
     {
@@ -51,7 +51,7 @@ class ProductSearchManager
      *
      * @param string|null $filterBy Typesense filter_by expression (see ShopProductFilterBuilder)
      *
-     * @throws UnexpectedValueException when the finder does not return a TypesenseResponse
+     * @throws UnexpectedValueException when Typesense gives no response (see assertResponse())
      */
     public function countResults(string $queryValue, ?string $filterBy = null): int
     {
@@ -78,10 +78,19 @@ class ProductSearchManager
         return $query;
     }
 
+    /**
+     * The bundle returns a response without "found" when its client is not
+     * operational (no Typesense URL configured): treat it as a failure, so that
+     * callers fall back instead of showing an empty result.
+     */
     private function assertResponse(mixed $response): TypesenseResponse
     {
         if (!$response instanceof TypesenseResponse) {
             throw new UnexpectedValueException(\sprintf('Expected %s from the product finder, got %s.', TypesenseResponse::class, get_debug_type($response)));
+        }
+
+        if (null === $response->getFound()) {
+            throw new UnexpectedValueException('Typesense returned no search result: is the Typesense client configured?');
         }
 
         return $response;

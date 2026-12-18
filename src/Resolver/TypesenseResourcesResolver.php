@@ -27,6 +27,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 #[AsDecorator('sylius.resource_controller.resources_resolver')]
@@ -62,7 +63,8 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
      * admin grids without search…) is delegated to the decorated resolver, so
      * that grid filters and pagination keep working.
      *
-     * Shop searches are restricted by ShopProductFilterBuilder (channel, enabled, taxon).
+     * Shop searches are restricted by ShopProductFilterBuilder (channel, enabled, locale, taxon).
+     * Any Typesense failure falls back to the decorated resolver, except an unknown taxon (404).
      *
      * @phpstan-ignore-next-line
      */
@@ -73,22 +75,19 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
             return $this->getDecoratedResources($requestConfiguration, $repository);
         }
 
-        // Outside the try: an unknown taxon must end in a 404, not in the Doctrine fallback.
-        $filterBy = $this->shopProductFilterBuilder->build($requestConfiguration->getRequest());
-
         try {
+            $filterBy = $this->shopProductFilterBuilder->build($requestConfiguration->getRequest());
             $paginator = new Pagerfanta(new ProductSearchAdapter($this->productSearchManager, $queryValue, $filterBy));
             $paginator->setNormalizeOutOfRangePages(true);
-            // Page and limit are applied afterwards by Sylius (ResourcesCollectionProvider),
-            // which then fetches the current page: count now so that a Typesense failure
-            // is caught here and falls back to the decorated resolver.
-            $paginator->getNbResults();
+            $this->loadCurrentPage($requestConfiguration, $paginator);
 
             if ($requestConfiguration->hasGrid()) {
                 return $this->buildGridView($requestConfiguration, $paginator);
             }
 
             return $paginator;
+        } catch (NotFoundHttpException $e) {
+            throw $e;
         } catch (Throwable $e) {
             $this->logger->warning('Typesense search failed, falling back to the decorated resources resolver.', [
                 'exception' => $e,
@@ -96,6 +95,49 @@ class TypesenseResourcesResolver implements ResourcesResolverInterface
 
             return $this->getDecoratedResources($requestConfiguration, $repository);
         }
+    }
+
+    /**
+     * Fetches the requested page now, so that a Typesense failure is caught by the
+     * fallback. Sylius (ResourcesCollectionProvider) applies the same page and limit
+     * afterwards: the adapter then serves the page it already fetched.
+     *
+     * @param Pagerfanta<object> $paginator
+     */
+    private function loadCurrentPage(RequestConfiguration $requestConfiguration, Pagerfanta $paginator): void
+    {
+        $request = $requestConfiguration->getRequest();
+        $gridLimits = $requestConfiguration->hasGrid()
+            ? $this->gridProvider->get($requestConfiguration->getGrid())->getLimits()
+            : [];
+
+        $paginator->setMaxPerPage($this->resolveMaxPerPage(
+            $request->query->has('limit') ? $request->query->getInt('limit') : null,
+            $requestConfiguration->getPaginationMaxPerPage(),
+            $gridLimits,
+        ));
+        $paginator->setCurrentPage((int) $request->query->get('page', '1'));
+        $paginator->getCurrentPageResults();
+    }
+
+    /**
+     * Same rule as Sylius' ResourcesCollectionProvider::resolveMaxPerPage().
+     *
+     * @param int[] $gridLimits
+     */
+    private function resolveMaxPerPage(?int $requestLimit, int $configurationLimit, array $gridLimits): int
+    {
+        if (null === $requestLimit) {
+            $firstGridLimit = reset($gridLimits);
+
+            return false !== $firstGridLimit && 0 !== $firstGridLimit ? $firstGridLimit : $configurationLimit;
+        }
+
+        if ([] !== $gridLimits) {
+            return min($requestLimit, max($gridLimits));
+        }
+
+        return $requestLimit;
     }
 
     /** @phpstan-ignore-next-line */

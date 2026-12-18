@@ -68,6 +68,17 @@ final class ProductSearchAdapterTest extends TestCase
         $adapter->getSlice(0, 9);
     }
 
+    public function testItServesTheLastFetchedPageWithoutQueryingAgain(): void
+    {
+        $products = [new stdClass()];
+        $this->searchManager->expects(self::once())->method('search')->willReturn($this->hydratedResponse($products, 1));
+
+        $adapter = new ProductSearchAdapter($this->searchManager, 'shirt');
+
+        self::assertSame($products, $adapter->getSlice(9, 9));
+        self::assertSame($products, $adapter->getSlice(9, 9));
+    }
+
     public function testItReusesTheTotalOfTheLastPageQuery(): void
     {
         $this->searchManager->method('search')->willReturn($this->hydratedResponse([], 42));
@@ -131,6 +142,7 @@ final class ProductSearchAdapterTest extends TestCase
     {
         return (new TypesenseResponse(['found' => $found, 'hits' => []]))
             ->setHydratedHits($products)
-            ->setHydrated(true);
+            ->setHydrated(true)
+        ;
     }
 }

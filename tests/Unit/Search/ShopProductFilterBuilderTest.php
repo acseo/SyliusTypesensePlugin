@@ -28,17 +28,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class ShopProductFilterBuilderTest extends TestCase
 {
-    private const FIELDS = ['enabled_field' => 'enabled', 'channel_field' => 'channel_codes', 'taxon_field' => 'taxon_codes'];
+    private const FIELDS = ['enabled_field' => 'enabled', 'channel_field' => 'channel_codes', 'locale_field' => 'translation_locales', 'taxon_field' => 'taxon_codes'];
 
     public function testItDoesNotFilterAdminSearches(): void
     {
         self::assertNull($this->builder(new AdminSection())->build(new Request()));
     }
 
-    public function testItRestrictsShopSearchesToEnabledProductsOfTheChannel(): void
+    public function testItRestrictsShopSearchesToEnabledProductsOfTheChannelAndLocale(): void
     {
         self::assertSame(
-            'enabled:=true && channel_codes:=[`FASHION_WEB`]',
+            'enabled:=true && channel_codes:=[`FASHION_WEB`] && translation_locales:=[`en_US`]',
             $this->builder(new ShopSection())->build(new Request()),
         );
     }
@@ -48,7 +48,7 @@ final class ShopProductFilterBuilderTest extends TestCase
         $taxon = $this->taxon('t_shirts', [$this->taxon('men_t_shirts')]);
 
         self::assertSame(
-            'enabled:=true && channel_codes:=[`FASHION_WEB`] && taxon_codes:=[`t_shirts`]',
+            'enabled:=true && channel_codes:=[`FASHION_WEB`] && translation_locales:=[`en_US`] && taxon_codes:=[`t_shirts`]',
             $this->builder(new ShopSection(), $taxon)->build(new Request(attributes: ['slug' => 't-shirts'])),
         );
     }
@@ -58,7 +58,7 @@ final class ShopProductFilterBuilderTest extends TestCase
         $taxon = $this->taxon('t_shirts', [$this->taxon('men_t_shirts', [$this->taxon('men_polos')]), $this->taxon('women_t_shirts')]);
 
         self::assertSame(
-            'enabled:=true && channel_codes:=[`FASHION_WEB`] && taxon_codes:=[`t_shirts`,`men_t_shirts`,`men_polos`,`women_t_shirts`]',
+            'enabled:=true && channel_codes:=[`FASHION_WEB`] && translation_locales:=[`en_US`] && taxon_codes:=[`t_shirts`,`men_t_shirts`,`men_polos`,`women_t_shirts`]',
             $this->builder(new ShopSection(), $taxon, includeAllDescendants: true)->build(new Request(attributes: ['slug' => 't-shirts'])),
         );
     }
@@ -72,7 +72,7 @@ final class ShopProductFilterBuilderTest extends TestCase
 
     public function testItSkipsFiltersWhoseFieldIsDisabled(): void
     {
-        $fields = ['enabled_field' => null, 'channel_field' => 'channel_codes', 'taxon_field' => null];
+        $fields = ['enabled_field' => null, 'channel_field' => 'channel_codes', 'locale_field' => null, 'taxon_field' => null];
 
         self::assertSame(
             'channel_codes:=[`FASHION_WEB`]',
@@ -82,13 +82,13 @@ final class ShopProductFilterBuilderTest extends TestCase
 
     public function testItReturnsNullWhenEveryFilterIsDisabled(): void
     {
-        $fields = ['enabled_field' => null, 'channel_field' => null, 'taxon_field' => null];
+        $fields = ['enabled_field' => null, 'channel_field' => null, 'locale_field' => null, 'taxon_field' => null];
 
         self::assertNull($this->builder(new ShopSection(), null, $fields)->build(new Request()));
     }
 
     /**
-     * @param array{enabled_field: ?string, channel_field: ?string, taxon_field: ?string} $fields
+     * @param array{enabled_field: ?string, channel_field: ?string, locale_field: ?string, taxon_field: ?string} $fields
      */
     private function builder(
         SectionInterface $section,

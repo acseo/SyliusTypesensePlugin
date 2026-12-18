@@ -22,7 +22,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Builds the Typesense filter_by restricting a shop search to what the shop
- * would list: enabled products of the current channel and, on a taxon page,
+ * would list: enabled products of the current channel, translated in the
+ * current locale and, on a taxon page,
  * of that taxon (and of its descendants when Sylius'
  * sylius_shop.product_grid.include_all_descendants is enabled).
  *
@@ -33,7 +34,7 @@ final class ShopProductFilterBuilder
 {
     /**
      * @param TaxonRepositoryInterface<TaxonInterface> $taxonRepository
-     * @param array{enabled_field: ?string, channel_field: ?string, taxon_field: ?string} $shopFilterFields
+     * @param array{enabled_field: ?string, channel_field: ?string, locale_field: ?string, taxon_field: ?string} $shopFilterFields
      */
     public function __construct(
         private readonly SectionProviderInterface $sectionProvider,
@@ -64,6 +65,10 @@ final class ShopProductFilterBuilder
 
         if (null !== $this->shopFilterFields['channel_field']) {
             $filters[] = $this->inFilter($this->shopFilterFields['channel_field'], [(string) $this->channelContext->getChannel()->getCode()]);
+        }
+
+        if (null !== $this->shopFilterFields['locale_field']) {
+            $filters[] = $this->inFilter($this->shopFilterFields['locale_field'], [$this->localeContext->getLocaleCode()]);
         }
 
         $taxon = $this->getTaxon($request);

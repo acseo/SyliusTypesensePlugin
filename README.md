@@ -29,7 +29,7 @@ Sylius Typesense
 - **Shop search page** (`/{_locale}/search`) built on the Sylius product listing: Sylius layout, product cards, pagination and page size, through Twig hooks.
 - **Search bar** in the shop header.
 - **Search on taxon pages and admin product grids**: when a grid has a search value (`criteria[search][value]`), results come from Typesense, paginated like any Sylius grid.
-- **Shop filters**: shop searches only return enabled products of the current channel and, on a taxon page, of that taxon. Admin searches are not filtered.
+- **Shop filters**: shop searches only return enabled products of the current channel, translated in the current locale and, on a taxon page, of that taxon. Admin searches are not filtered.
 - **Relevance guards** for keyword search and for the optional semantic (embedding) search.
 - **Doctrine fallback**: if Typesense is unavailable, the grids fall back to their Doctrine listing (and a warning is logged).
 - **Automatic indexing** of products on Doctrine changes (provided by acseo/typesense-bundle).
@@ -147,6 +147,11 @@ acseo_typesense:
                     name: channel_codes
                     type: collection
                     collection_field: code
+                translation_locales:
+                    entity_attribute: translations
+                    name: translation_locales
+                    type: collection
+                    collection_field: locale
                 taxon_codes:
                     entity_attribute: taxons
                     name: taxon_codes
@@ -188,6 +193,7 @@ acseo_sylius_typesense:
     shop_filters:
         enabled_field: enabled        # bool
         channel_field: channel_codes  # channel codes
+        locale_field: translation_locales  # locales the product is translated in
         taxon_field: taxon_codes      # taxon codes, used on taxon pages
 
     # Optional hybrid (keyword + semantic) search, see below.

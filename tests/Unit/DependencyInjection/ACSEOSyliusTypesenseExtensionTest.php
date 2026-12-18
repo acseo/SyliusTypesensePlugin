@@ -27,7 +27,7 @@ final class ACSEOSyliusTypesenseExtensionTest extends TestCase
             'drop_tokens_threshold' => 0,
         ], $container->getParameter('acseo_sylius_typesense.search_parameters'));
         self::assertSame(
-            ['enabled_field' => 'enabled', 'channel_field' => 'channel_codes', 'taxon_field' => 'taxon_codes'],
+            ['enabled_field' => 'enabled', 'channel_field' => 'channel_codes', 'locale_field' => 'translation_locales', 'taxon_field' => 'taxon_codes'],
             $container->getParameter('acseo_sylius_typesense.shop_filter_fields'),
         );
     }

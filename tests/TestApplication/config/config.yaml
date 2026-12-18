@@ -49,6 +49,11 @@ acseo_typesense:
                     name: channel_codes
                     type: collection
                     collection_field: code
+                translation_locales:
+                    entity_attribute: translations
+                    name: translation_locales
+                    type: collection
+                    collection_field: locale
                 taxon_codes:
                     entity_attribute: taxons
                     name: taxon_codes

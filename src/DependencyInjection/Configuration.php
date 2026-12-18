@@ -27,6 +27,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *         shop_filters: # fields of the products collection restricting shop searches (null disables a filter)
  *             enabled_field: enabled # bool
  *             channel_field: channel_codes # collection of channel codes
+ *             locale_field: translation_locales # collection of the locales the product is translated in
  *             taxon_field: taxon_codes # collection of taxon codes
  */
 final class Configuration implements ConfigurationInterface
@@ -59,6 +60,10 @@ final class Configuration implements ConfigurationInterface
                         ->scalarNode('channel_field')
                             ->info('Collection field of the product channel codes.')
                             ->defaultValue('channel_codes')
+                        ->end()
+                        ->scalarNode('locale_field')
+                            ->info('Collection field of the locales the product is translated in.')
+                            ->defaultValue('translation_locales')
                         ->end()
                         ->scalarNode('taxon_field')
                             ->info('Collection field of the product taxon codes, used on taxon pages.')

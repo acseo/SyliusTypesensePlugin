@@ -29,6 +29,9 @@ final class ProductSearchAdapter implements AdapterInterface
     /** @var int<0, max>|null */
     private ?int $nbResults = null;
 
+    /** @var array{offset: int, length: int, results: array<array-key, object>}|null */
+    private ?array $lastSlice = null;
+
     public function __construct(
         private readonly ProductSearchManager $productSearchManager,
         private readonly string $queryValue,
@@ -54,11 +57,19 @@ final class ProductSearchAdapter implements AdapterInterface
             throw new InvalidArgumentException(\sprintf('The offset (%d) must be a multiple of the length (%d): Typesense paginates by page.', $offset, $length));
         }
 
+        // Pagerfanta drops its results when Sylius re-applies the page and limit the
+        // resolver already used: serve the page fetched for them instead of querying again.
+        if (null !== $this->lastSlice && $offset === $this->lastSlice['offset'] && $length === $this->lastSlice['length']) {
+            return $this->lastSlice['results'];
+        }
+
         $response = $this->productSearchManager->search($this->queryValue, intdiv($offset, $length) + 1, $length, $this->filterBy);
         $this->nbResults = max(0, (int) $response->getFound());
 
         $results = $response->getResults();
+        $results = \is_array($results) ? $results : [];
+        $this->lastSlice = ['offset' => $offset, 'length' => $length, 'results' => $results];
 
-        return \is_array($results) ? $results : [];
+        return $results;
     }
 }

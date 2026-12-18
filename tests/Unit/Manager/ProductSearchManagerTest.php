@@ -82,4 +82,15 @@ final class ProductSearchManagerTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $manager->search('shirt', 1, 9);
     }
+
+    public function testItRejectsAResponseWithoutResultFromAnUnconfiguredClient(): void
+    {
+        $finder = $this->createStub(CollectionFinderInterface::class);
+        $finder->method('rawQuery')->willReturn(new TypesenseResponse(null));
+
+        $manager = new ProductSearchManager($finder, ['query_by' => 'code']);
+
+        $this->expectException(UnexpectedValueException::class);
+        $manager->countResults('shirt');
+    }
 }

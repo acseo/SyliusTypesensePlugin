@@ -66,7 +66,7 @@ Overriding the product entities is no longer needed:
 
 ## Typesense collection
 
-- **New shop filters**: shop searches are now restricted to enabled products of the current channel and, on taxon pages, of the taxon. Add these fields to the `products` collection:
+- **New shop filters**: shop searches are now restricted to enabled products of the current channel, translated in the current locale and, on taxon pages, of the taxon. Add these fields to the `products` collection:
 
     ```yaml
     enabled:
@@ -77,6 +77,11 @@ Overriding the product entities is no longer needed:
         name: channel_codes
         type: collection
         collection_field: code
+    translation_locales:
+        entity_attribute: translations
+        name: translation_locales
+        type: collection
+        collection_field: locale
     taxon_codes:
         entity_attribute: taxons
         name: taxon_codes
@@ -91,6 +96,7 @@ Overriding the product entities is no longer needed:
         shop_filters:
             enabled_field: null
             channel_field: null
+            locale_field: null
             taxon_field: null
     ```
 
